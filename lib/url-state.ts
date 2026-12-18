@@ -30,10 +30,15 @@ function date(params: URLSearchParams, key: string): DateFilter | null {
   return { kind: "range", from: from || null, to: to || null };
 }
 
+/** A fee as typed or as found in the URL. Null when it is not a usable amount. */
+export function parseAmount(raw: string): number | null {
+  return /^\d{1,9}(\.\d{1,2})?$/.test(raw) ? Number(raw) : null;
+}
+
 function bound(params: URLSearchParams, exclusive: string, inclusive: string): Bound | null {
   for (const key of [exclusive, inclusive]) {
-    const raw = params.get(key) ?? "";
-    if (/^\d{1,9}(\.\d{1,2})?$/.test(raw)) return { amount: Number(raw), inclusive: key === inclusive };
+    const amount = parseAmount(params.get(key) ?? "");
+    if (amount !== null) return { amount, inclusive: key === inclusive };
   }
   return null;
 }

@@ -69,7 +69,8 @@ const permits: Permit[] = Array.from({ length: COUNT }, makePermit)
     const year = permit.submittedOn.slice(0, 4);
     perYear[year] = (perYear[year] ?? 0) + 1;
     return { id: `PA-${year}-${String(perYear[year]).padStart(5, "0")}`, ...permit };
-  });
+  })
+  .reverse(); // newest first is the default order of the table
 
 const target = new URL("../data/permits.json", import.meta.url);
 writeFileSync(target, `[\n${permits.map((p) => JSON.stringify(p)).join(",\n")}\n]\n`);
