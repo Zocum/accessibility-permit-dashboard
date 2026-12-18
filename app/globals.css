@@ -70,6 +70,8 @@ tbody th { font-weight: 500; }
 tbody tr:last-child > * { border-bottom: 0; }
 tbody tr:hover > * { background: #f6f9fa; }
 [data-column="fee"] { text-align: right; }
+/* Wraps only when space is tight, for example with a wide system font. */
+td[data-column="applicant"], td[data-column="address"] { white-space: normal; min-width: 8rem; }
 .sort { scroll-margin: .5rem; display: inline-flex; align-items: center; gap: .4rem; min-height: 1.75rem; margin: 0 -.4rem; padding: 0 .4rem; font-weight: inherit; background: none; border: 0; }
 .sort:hover { background: #d9e6eb; }
 .sort:focus-visible { outline-offset: 0; }
