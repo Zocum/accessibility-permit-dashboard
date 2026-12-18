@@ -145,5 +145,5 @@ code { font: .875em/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-wrap:
 .sortable svg { width: .7em; height: 1em; margin-left: .4rem; vertical-align: -.1em; }
 
 @media (forced-colors: active) {
-  .pagination [aria-current] { outline: 2px solid Highlight; outline-offset: -4px; }
+  .pagination [aria-current], .versions [aria-current] { outline: 2px solid Highlight; outline-offset: -4px; }
 }

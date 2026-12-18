@@ -12,12 +12,13 @@ const REPO = "https://github.com/Zocum/accessibility-permit-dashboard";
 const EXAMPLE = "?district=harbor&overdue=1";
 
 const CHECKS = [
-  ["axe, WCAG 2.2 A and AA rules", "Repaired screen: default, filtered, empty, last page, and the filter panel with errors. Also this report.", "Every push", "0 violations"],
-  ["axe on the faulty screen", "Proof that the checker works, and the count above.", "Every push", "Finds exactly the faults marked below"],
-  ["Keyboard tests in Chromium", "Tab order, sorting, removing filters, paging, focus position, visible focus, announcement texts.", "Every push", "Passed"],
-  ["Layout at 320 px", "Only the table scrolls sideways. Targets are at least 24 by 24 px.", "Every push", "Passed"],
-  ["NVDA and VoiceOver", "Full walkthrough with real screen readers.", "Before release", "Not done yet"],
-  ["200% text, high contrast, reduced motion", "Checked by hand.", "Before release", "Not done yet"],
+  ["axe, WCAG 2.2 A and AA rules", "Repaired screen: default, filtered, empty, last page, and the filter panel with errors. Also this report.", "every push", "0 violations"],
+  ["axe on the faulty screen", "Proof that the checker works, and the count above.", "every push", "Finds exactly the faults marked below"],
+  ["Keyboard tests in Chromium", "Tab order, sorting, removing filters, paging, focus position, visible focus, announcement texts.", "every push", "Passed"],
+  ["Layout at 320 px", "Only the table scrolls sideways. Targets are at least 24 by 24 px.", "every push", "Passed"],
+  ["VoiceOver with Safari on macOS", "Walkthrough by hand: reading the table, sorting, filtering, removing filters and paging.", "December 18, 2026", "No problems found"],
+  ["200% zoom, high contrast, reduced motion", "Checked by hand in Chrome. High contrast was emulated, not tested on Windows.", "December 18, 2026", "No problems found"],
+  ["NVDA with Chrome on Windows", "The same walkthrough with a second screen reader.", "before release", "Not done yet"],
 ] as const;
 
 export default function Report() {
@@ -56,7 +57,7 @@ export default function Report() {
             <li key={name}>
               <h3>{name}</h3>
               <p>{covers}</p>
-              <p><strong>{result}</strong> ({when.toLowerCase()})</p>
+              <p><strong>{result}</strong> ({when})</p>
             </li>
           ))}
         </ul>
