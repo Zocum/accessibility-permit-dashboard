@@ -59,12 +59,13 @@ const columns = helper.columns([
   }),
 ]);
 
-const isSortable = (id: string): id is SortBy => (SORT_BY as readonly string[]).includes(id);
+export const isSortable = (id: string): id is SortBy => (SORT_BY as readonly string[]).includes(id);
 
-type Props = { rows: Permit[]; sort: NonNullable<Filters["sort"]>; page: number; onSort: (by: SortBy) => void };
+export type Props = { rows: Permit[]; sort: NonNullable<Filters["sort"]>; page: number; onSort: (by: SortBy) => void };
 
-export function PermitTable({ rows, sort, page, onSort }: Props) {
-  const table = useTable({
+/** Sorting and paging without any markup. Both versions of the screen use it. */
+export function usePermitTable({ rows, sort, page }: Omit<Props, "onSort">) {
+  return useTable({
     features,
     columns,
     data: rows,
@@ -75,6 +76,10 @@ export function PermitTable({ rows, sort, page, onSort }: Props) {
       pagination: { pageIndex: page - 1, pageSize: PAGE_SIZE },
     },
   });
+}
+
+export function PermitTable({ rows, sort, page, onSort }: Props) {
+  const table = usePermitTable({ rows, sort, page });
 
   // New rows start at the top. Sideways scrolling stays where the reader left it.
   const region = useRef<HTMLDivElement>(null);
@@ -136,7 +141,7 @@ export function PermitTable({ rows, sort, page, onSort }: Props) {
   );
 }
 
-function SortIcon({ dir }: { dir: "asc" | "desc" | null }) {
+export function SortIcon({ dir }: { dir: "asc" | "desc" | null }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 10 14" fill="currentColor">
       {dir !== "desc" && <path d="M5 0l4.5 5.5h-9z" />}

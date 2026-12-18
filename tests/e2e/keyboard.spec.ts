@@ -17,7 +17,7 @@ test("Tab follows the visual order and nothing is announced on load", async ({ p
   await page.goto("/?district=harbor&type=event");
   await expect(announcer(page)).toHaveText("");
   for (const name of [
-    "Skip to results", "Filters", "Remove filter: Type Event", "Remove filter: District Harbor", "Clear all",
+    "Skip to results", "Before", "After", "Report", "Filters", "Remove filter: Type Event", "Remove filter: District Harbor", "Clear all",
   ]) await pressTab(page, name);
   await page.keyboard.press("Tab");
   await expect(page.getByRole("region", { name: "City permits" })).toBeFocused();

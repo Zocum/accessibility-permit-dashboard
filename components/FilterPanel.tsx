@@ -62,7 +62,7 @@ const toDraft = (f: Filters): Draft => ({
 });
 
 /** Typed values apply together on a button press, so the page never shifts while someone is typing. */
-function DatesAndFees({ filters, onChange }: Pick<Props, "filters" | "onChange">) {
+export function DatesAndFees({ filters, onChange }: Pick<Props, "filters" | "onChange">) {
   const saved = JSON.stringify(toDraft(filters));
   const [seen, setSeen] = useState(saved);
   const [draft, setDraft] = useState<Draft>(() => toDraft(filters));

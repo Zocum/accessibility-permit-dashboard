@@ -61,8 +61,7 @@ test("the default order is shown in the header", async ({ page }) => {
 
 test("every control shows a visible focus ring", async ({ page }) => {
   await page.goto("/?district=harbor&type=event");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
+  await page.locator("summary").focus();
   await page.keyboard.press("Enter"); // open the filters
   const missing: string[] = [];
   for (let i = 0; i < 45; i++) {

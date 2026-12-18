@@ -13,10 +13,11 @@ for (const [name, path] of [
   ["filtered and sorted", "/?district=harbor&overdue=1&submitted=last_quarter&fee_gt=5000&sort=-fee"],
   ["empty", "/?fee_gt=900000"],
   ["last page", "/?page=48"],
+  ["report", "/report"],
 ] as const) {
   test(`axe: ${name}`, async ({ page }) => {
     await page.goto(path);
-    await expect(page.getByRole("table")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expectNoViolations(page);
   });
 }
