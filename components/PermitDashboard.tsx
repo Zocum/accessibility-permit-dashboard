@@ -1,13 +1,13 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import data from "../data/permits.json";
 import type { Filters } from "../lib/filters.ts";
 import { activeChips, countLabel, SORT_LABEL } from "../lib/labels.ts";
 import { filterPermits } from "../lib/query.ts";
 import { emptyFilters, parseState, toQuery } from "../lib/url-state.ts";
-import { PAGE_SIZE, type Permit, type SortBy } from "../lib/values.ts";
+import { pushQuery, useUrlQuery } from "../lib/use-url-query.ts";
+import { DEFAULT_SORT, PAGE_SIZE, type Permit, type SortBy } from "../lib/values.ts";
 import { FilterChips } from "./FilterChips.tsx";
 import { FilterPanel } from "./FilterPanel.tsx";
 import { Pagination } from "./Pagination.tsx";
@@ -17,27 +17,27 @@ const permits = data as Permit[];
 
 export function PermitDashboard() {
   // The URL is the only place filter state lives.
-  const search = useSearchParams().toString();
+  const search = useUrlQuery();
   const { filters, page: requestedPage } = useMemo(() => parseState(search), [search]);
   const rows = useMemo(() => filterPermits(permits, filters), [filters]);
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const page = Math.min(requestedPage, pageCount);
   const filtersToggle = useRef<HTMLElement>(null);
+  const sort = filters.sort ?? DEFAULT_SORT;
 
   function go(next: Filters, nextPage = 1) {
-    const query = toQuery(next, nextPage);
-    // Next.js keeps useSearchParams in step with pushState, without a server request.
-    window.history.pushState(null, "", query ? `?${query}` : window.location.pathname);
+    // Applying unchanged values is still answered, otherwise the button seems dead.
+    if (!pushQuery(toQuery(next, nextPage))) announce(countLabel(rows.length));
   }
 
   function sortBy(by: SortBy) {
-    const dir = filters.sort?.by === by && filters.sort.dir === "asc" ? "desc" : "asc";
+    const dir = sort.by === by && sort.dir === "asc" ? "desc" : "asc";
     go({ ...filters, sort: { by, dir } });
   }
 
   const filterKey = toQuery({ ...filters, sort: null });
   const sortKey = filters.sort ? `${filters.sort.by} ${filters.sort.dir}` : "";
-  const announcement = useAnnouncement({ filterKey, sortKey, page }, (changed) => {
+  const [announcement, announce] = useAnnouncement({ filterKey, sortKey, page }, (changed) => {
     if (changed === "filters") return countLabel(rows.length);
     if (changed === "page") return `Page ${page} of ${pageCount}`;
     if (!filters.sort) return "Default order, newest first";
@@ -60,7 +60,7 @@ export function PermitDashboard() {
         <p className="result-count">
           {rows.length === 0 ? "No permits found" : `Showing ${first} to ${last} of ${rows.length.toLocaleString("en-US")} permits`}
         </p>
-        <PermitTable rows={rows} sort={filters.sort} page={page} onSort={sortBy} />
+        <PermitTable rows={rows} sort={sort} page={page} onSort={sortBy} />
         {pageCount > 1 && <Pagination page={page} pageCount={pageCount} onPage={(next) => go(filters, next)} />}
       </section>
       <div role="status" className="visually-hidden" data-testid="announcer">
@@ -77,6 +77,7 @@ type Snapshot = { filterKey: string; sortKey: string; page: number };
 function useAnnouncement(now: Snapshot, describe: (changed: "filters" | "sort" | "page") => string) {
   const previous = useRef(now);
   const [message, setMessage] = useState<{ id: number; text: string } | null>(null);
+  const announce = (text: string) => setMessage((old) => ({ id: (old?.id ?? 0) + 1, text }));
   useEffect(() => {
     const before = previous.current;
     previous.current = now;
@@ -85,7 +86,7 @@ function useAnnouncement(now: Snapshot, describe: (changed: "filters" | "sort" |
       : before.sortKey !== now.sortKey ? "sort"
       : before.page !== now.page ? "page"
       : null;
-    if (changed) setMessage((old) => ({ id: (old?.id ?? 0) + 1, text: describe(changed) }));
+    if (changed) announce(describe(changed));
   });
-  return message;
+  return [message, announce] as const;
 }

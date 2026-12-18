@@ -21,12 +21,13 @@ export function FilterChips({ chips, onRemove, onClear, fallbackFocus }: Props) 
 
   return (
     <div className="chips">
-      <ul ref={list} aria-label="Active filters">
+      {/* Safari drops list semantics from a list without bullets unless the role is explicit. */}
+      <ul ref={list} role="list" aria-label="Active filters">
         {chips.map((chip, index) => (
           <li key={chip.key}>
             <span>{chip.label}</span>
             <button type="button" aria-label={`Remove filter: ${chip.label}`} onClick={() => remove(index)}>
-              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <svg aria-hidden="true" viewBox="0 0 12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M2 2l8 8M10 2l-8 8" />
               </svg>
             </button>

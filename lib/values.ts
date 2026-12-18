@@ -20,6 +20,8 @@ export const OPEN_STATUS: readonly Status[] = ["submitted", "in_review", "waitin
 /** "Today" is fixed so that relative periods always match the generated data. */
 export const DEMO_DATE = "2027-01-15";
 export const PAGE_SIZE = 25;
+/** The order of data/permits.json. Shown in the table header when the URL names no sort. */
+export const DEFAULT_SORT: { by: SortBy; dir: "asc" | "desc" } = { by: "submitted", dir: "desc" };
 
 export type Permit = {
   id: string;

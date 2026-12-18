@@ -4,6 +4,7 @@ import {
   createColumnHelper, createPaginatedRowModel, createSortedRowModel,
   rowPaginationFeature, rowSortingFeature, tableFeatures, useTable,
 } from "@tanstack/react-table";
+import { useEffect, useRef } from "react";
 import type { Filters } from "../lib/filters.ts";
 import { DISTRICT_LABEL, formatDate, formatFee, STATUS_LABEL, TYPE_LABEL } from "../lib/labels.ts";
 import { isOverdue } from "../lib/query.ts";
@@ -60,7 +61,7 @@ const columns = helper.columns([
 
 const isSortable = (id: string): id is SortBy => (SORT_BY as readonly string[]).includes(id);
 
-type Props = { rows: Permit[]; sort: Filters["sort"]; page: number; onSort: (by: SortBy) => void };
+type Props = { rows: Permit[]; sort: NonNullable<Filters["sort"]>; page: number; onSort: (by: SortBy) => void };
 
 export function PermitTable({ rows, sort, page, onSort }: Props) {
   const table = useTable({
@@ -70,13 +71,17 @@ export function PermitTable({ rows, sort, page, onSort }: Props) {
     getRowId: (permit) => permit.id,
     autoResetPageIndex: false, // the URL decides the page
     state: {
-      sorting: sort ? [{ id: sort.by, desc: sort.dir === "desc" }] : [],
+      sorting: [{ id: sort.by, desc: sort.dir === "desc" }],
       pagination: { pageIndex: page - 1, pageSize: PAGE_SIZE },
     },
   });
 
+  // New rows start at the top. Sideways scrolling stays where the reader left it.
+  const region = useRef<HTMLDivElement>(null);
+  useEffect(() => { region.current?.scrollTo({ top: 0 }); }, [rows, sort.by, sort.dir, page]);
+
   return (
-    <div className="table-scroll" role="region" aria-labelledby="permit-caption" tabIndex={0}>
+    <div ref={region} className="table-scroll" role="region" aria-labelledby="permit-caption" tabIndex={0}>
       <table>
         <caption id="permit-caption">City permits</caption>
         <thead>
@@ -84,7 +89,7 @@ export function PermitTable({ rows, sort, page, onSort }: Props) {
             <tr key={group.id}>
               {group.headers.map((header) => {
                 const id = header.column.id;
-                const dir = sort?.by === id ? sort.dir : null;
+                const dir = sort.by === id ? sort.dir : null;
                 const ariaSort = dir ? (dir === "asc" ? "ascending" : "descending") : undefined;
                 return (
                   <th key={header.id} scope="col" aria-sort={ariaSort} data-column={id}>
@@ -133,7 +138,7 @@ export function PermitTable({ rows, sort, page, onSort }: Props) {
 
 function SortIcon({ dir }: { dir: "asc" | "desc" | null }) {
   return (
-    <svg aria-hidden="true" width="10" height="14" viewBox="0 0 10 14" fill="currentColor">
+    <svg aria-hidden="true" viewBox="0 0 10 14" fill="currentColor">
       {dir !== "desc" && <path d="M5 0l4.5 5.5h-9z" />}
       {dir !== "asc" && <path d="M5 14L.5 8.5h9z" />}
     </svg>

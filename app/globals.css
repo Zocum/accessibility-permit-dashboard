@@ -56,6 +56,7 @@ legend { padding: 0; font-weight: 600; margin-bottom: .25rem; }
 .chips ul { display: contents; }
 .chips li { display: flex; align-items: center; gap: .25rem; padding-left: .75rem; background: var(--tint); border: 1px solid var(--line); border-radius: 4px; }
 .chips li button { display: grid; place-items: center; width: 2.25rem; padding: 0; background: none; border: 0; }
+.chips svg { width: .75rem; height: .75rem; }
 .chips li button:hover { background: #d9e6eb; }
 .clear { color: var(--accent); }
 
@@ -73,6 +74,7 @@ tbody tr:hover > * { background: #f6f9fa; }
 /* Wraps only when space is tight, for example with a wide system font. */
 td[data-column="applicant"], td[data-column="address"] { white-space: normal; min-width: 8rem; }
 .sort { scroll-margin: .5rem; display: inline-flex; align-items: center; gap: .4rem; min-height: 1.75rem; margin: 0 -.4rem; padding: 0 .4rem; font-weight: inherit; background: none; border: 0; }
+.sort svg { width: .7em; height: 1em; }
 .sort:hover { background: #d9e6eb; }
 .sort:focus-visible { outline-offset: 0; }
 th:not([aria-sort]) .sort svg { color: var(--control); }
