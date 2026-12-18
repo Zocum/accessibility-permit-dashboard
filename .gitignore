@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+coverage/
+.env*
+!.env.example
+.vercel
+.DS_Store
+
+# Private planning notes
+SPEC.md
